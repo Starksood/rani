@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <style>
     body {
-      width: 280px;
+      width: 310px;
       margin: 0;
       padding: 16px;
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
@@ -12,14 +12,31 @@
       color: #171717;
     }
     h1 { font-size: 18px; margin: 0 0 2px; }
-    .sub { font-size: 12px; color: #66635c; margin-bottom: 12px; }
+    .sub { font-size: 12px; color: #66635c; margin-bottom: 10px; }
     .status {
       font-size: 12px;
       padding: 8px 10px;
       border-radius: 8px;
       background: #fff;
       border: 1px solid #e2ddd3;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+    .rules {
+      max-height: 190px;
+      overflow: auto;
+      background: #fff;
+      border: 1px solid #e2ddd3;
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin-bottom: 10px;
+    }
+    .rule-item {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      font-size: 12px;
+      padding: 4px 2px;
+      cursor: pointer;
     }
     button {
       width: 100%;
@@ -35,8 +52,9 @@
 </head>
 <body>
   <h1>Rani Guard</h1>
-  <div class="sub">Local only · zero cloud</div>
+  <div class="sub">Local only · zero cloud · domain-cached</div>
   <div class="status" id="status">Checking local Rani server…</div>
+  <div class="rules" id="rulesList"></div>
   <button id="scanBtn" type="button">Check This Page Now</button>
   <script src="popup.js"></script>
 </body>

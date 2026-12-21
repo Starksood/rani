@@ -1,13 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Rani Guard — Before You Click Agree",
-  "version": "0.1.0",
-  "description": "Local-first fine-print checker. Flags Terms & Conditions clauses that break your rules right before you click Agree.",
+  "version": "0.2.0",
+  "description": "Local-first fine-print checker. Auto-checks Terms & Conditions links and modals against your rules right before you click Agree.",
   "permissions": ["activeTab", "storage"],
   "host_permissions": ["http://127.0.0.1:8765/*"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Rani Guard"
+    "default_title": "Rani Guard",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
   },
   "content_scripts": [
     {

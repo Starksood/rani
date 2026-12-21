@@ -21,6 +21,22 @@ inputs:
     description: "Contradiction threshold (0.0 to 1.0)"
     required: false
     default: "0.55"
+  changed-only:
+    description: "Only scan files changed relative to base-ref"
+    required: false
+    default: "false"
+  base-ref:
+    description: "Git base ref when changed-only is true"
+    required: false
+    default: "HEAD~1"
+  badge-path:
+    description: "Optional path to write shields.io endpoint JSON badge"
+    required: false
+    default: ""
+  sticky-comment:
+    description: "Post or update a sticky PR comment when running on pull_request"
+    required: false
+    default: "false"
   fail-on-violation:
     description: "Fail the workflow if any collision is found"
     required: false
@@ -37,6 +53,13 @@ outputs:
 runs:
   using: "composite"
   steps:
+    - name: Cache NLI model weights
+      if: inputs.engine == 'nli'
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/huggingface
+        key: rani-deberta-nli-v1
+
     - name: Run Rani ClauseGate
       id: run
       shell: bash
@@ -45,7 +68,14 @@ runs:
       run: |
         python3 - <<'PY'
         import glob, json, os, sys
-        from rani.clausegate import format_markdown, run_clausegate
+        from pathlib import Path
+        from rani.clausegate import (
+            emit_badge_json,
+            format_annotations,
+            format_markdown,
+            git_changed_files,
+            run_clausegate,
+        )
 
         rules = "${{ inputs.rules }}"
         raw_files = "${{ inputs.files }}".split()
@@ -54,14 +84,26 @@ runs:
             matches = sorted(glob.glob(pattern, recursive=True))
             expanded.extend(matches if matches else [pattern])
 
+        if "${{ inputs.changed-only }}" == "true":
+            changed = {p.resolve() for p in git_changed_files("${{ inputs.base-ref }}")}
+            expanded = [f for f in expanded if Path(f).resolve() in changed]
+
         res = run_clausegate(
             rules,
             expanded,
             engine="${{ inputs.engine }}",
             threshold=float("${{ inputs.threshold }}"),
         )
+        for ann in format_annotations(res):
+            print(ann)
         md = format_markdown(res)
         print(md)
+        Path("/tmp/rani-clausegate-comment.md").write_text(md + "\n", encoding="utf-8")
+
+        badge_path = "${{ inputs.badge-path }}".strip()
+        if badge_path:
+            emit_badge_json(res, badge_path)
+
         summary = os.environ.get("GITHUB_STEP_SUMMARY")
         if summary:
             with open(summary, "a", encoding="utf-8") as fh:
@@ -74,3 +116,20 @@ runs:
         if "${{ inputs.fail-on-violation }}" == "true" and res.status == "VIOLATIONS_FOUND":
             sys.exit(2)
         PY
+
+    - name: Post sticky PR comment
+      if: always() && inputs.sticky-comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        PR="${{ github.event.pull_request.number }}"
+        REPO="${{ github.repository }}"
+        BODY_FILE="/tmp/rani-clausegate-comment.md"
+        if [ -z "$PR" ] || [ ! -f "$BODY_FILE" ]; then exit 0; fi
+        COMMENT_ID=$(gh api "repos/${REPO}/issues/${PR}/comments" --jq '.[] | select(.body | contains("<!-- rani-clausegate-sticky -->")) | .id' | head -n1 || true)
+        if [ -n "$COMMENT_ID" ]; then
+          gh api -X PATCH "repos/${REPO}/issues/comments/${COMMENT_ID}" -F body=@"$BODY_FILE" > /dev/null
+        else
+          gh pr comment "$PR" --body-file "$BODY_FILE"
+        fi

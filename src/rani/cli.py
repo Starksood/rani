@@ -260,14 +260,30 @@ def cmd_ui(args: argparse.Namespace) -> int:
 
 def cmd_gate(args: argparse.Namespace) -> int:
     from dataclasses import asdict
-    from rani.clausegate import format_markdown, run_clausegate
+    from rani.clausegate import (
+        emit_badge_json,
+        format_annotations,
+        format_markdown,
+        git_changed_files,
+        run_clausegate,
+    )
+
+    targets = args.files
+    if args.changed_only:
+        changed = {p.resolve() for p in git_changed_files(args.base_ref)}
+        targets = [f for f in targets if Path(f).resolve() in changed]
 
     res = run_clausegate(
         args.rules,
-        args.files,
+        targets,
         engine=args.engine,
         threshold=args.threshold,
     )
+    if args.badge:
+        emit_badge_json(res, args.badge)
+    if args.annotations:
+        for ann in format_annotations(res):
+            print(ann)
     if args.json:
         print(json.dumps(asdict(res), indent=2))
     else:
@@ -342,6 +358,10 @@ def build_parser() -> argparse.ArgumentParser:
     sp_gate.add_argument("--rules", default=".rani/rules.md")
     sp_gate.add_argument("--engine", default="lexical", choices=["lexical", "nli"])
     sp_gate.add_argument("--threshold", type=float, default=0.55)
+    sp_gate.add_argument("--changed-only", action="store_true")
+    sp_gate.add_argument("--base-ref", default="HEAD~1")
+    sp_gate.add_argument("--annotations", action="store_true")
+    sp_gate.add_argument("--badge", default=None, help="Write shields.io JSON badge to path")
     sp_gate.add_argument("--fail-on-violation", action="store_true")
     sp_gate.set_defaults(func=cmd_gate)
     return p

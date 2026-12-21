@@ -1,0 +1,114 @@
+{
+  "schema": "rani-paradox-atlas-v1",
+  "source_corpus": "Open Terms Archive",
+  "edge_count": 10,
+  "subjects": {
+    "Assignment": 2,
+    "Licensing": 3,
+    "Retention": 1,
+    "Pricing & Notice": 1,
+    "Arbitration": 3
+  },
+  "edges": [
+    {
+      "id": "e1",
+      "subject": "Assignment",
+      "company": "Buffer",
+      "score": 0.998,
+      "source": "buffer_developer_terms.md:L206",
+      "rule": "The company must not assign my rights or content to another entity without prior notice or consent.",
+      "clause": "Buffer may assign this agreement at any time without obtaining Your consent.",
+      "receipt": "21c203f5ff255c8f"
+    },
+    {
+      "id": "e2",
+      "subject": "Licensing",
+      "company": "Open Collective",
+      "score": 0.996,
+      "source": "open_collective_terms_of_service.md:L140",
+      "rule": "I do not grant a perpetual, irrevocable license to redistribute or commercially exploit my content.",
+      "clause": "You grant OFiTech and its affiliates a perpetual, irrevocable, nonexclusive, royalty-free, worldwide, fully-paid, and sub-licensable license to use, reproduce, modify, adapt, publish, translate, create derivative works from, distribute, publicly perform and display your User Content.",
+      "receipt": "d7d57349d94875aa"
+    },
+    {
+      "id": "e3",
+      "subject": "Retention",
+      "company": "Open Collective",
+      "score": 0.99,
+      "source": "open_collective_privacy_policy.md:L99",
+      "rule": "I can permanently delete my account and export my personal data upon request.",
+      "clause": "We retain your personal information for as long as necessary to fulfill the purposes for which we collected it, including for the purposes of satisfying any legal, accounting, or reporting requirements.",
+      "receipt": "f94463b73111b1d0"
+    },
+    {
+      "id": "e4",
+      "subject": "Pricing & Notice",
+      "company": "Open Collective",
+      "score": 0.979,
+      "source": "open_collective_terms_of_service.md:L272",
+      "rule": "I require at least 30 days advance notice before any material change to terms or pricing.",
+      "clause": "Unless we say otherwise in our notice, the amended Terms will be effective immediately and your continued access to and use of our Platform after we provide notice will confirm your acceptance of the changes.",
+      "receipt": "32afce7ca40445c0"
+    },
+    {
+      "id": "e5",
+      "subject": "Assignment",
+      "company": "Buffer",
+      "score": 0.963,
+      "source": "buffer_terms_of_service.md:L31",
+      "rule": "The company must not assign my rights or content to another entity without prior notice or consent.",
+      "clause": "We may assign these Terms and all rights granted under these Terms, including with respect to your User Content, at any time without notice or consent.",
+      "receipt": "fcb05d51071470ae"
+    },
+    {
+      "id": "e6",
+      "subject": "Licensing",
+      "company": "GitHub",
+      "score": 0.947,
+      "source": "github_terms_of_service.md:L136",
+      "rule": "I do not grant a perpetual, irrevocable license to redistribute or commercially exploit my content.",
+      "clause": "These licenses end when you remove Your Content, unless other Users have forked it.",
+      "receipt": "b8cee177abcb430e"
+    },
+    {
+      "id": "e7",
+      "subject": "Licensing",
+      "company": "Open Collective",
+      "score": 0.909,
+      "source": "open_collective_terms_of_service.md:L204",
+      "rule": "I do not grant a perpetual, irrevocable license to redistribute or commercially exploit my content.",
+      "clause": "We will own exclusive rights, including, without limitation, all intellectual property rights, in and to Feedback and will be entitled to the unrestricted use and dissemination of Feedback for any purpose, commercial or otherwise, without acknowledgment or compensation to you.",
+      "receipt": "36861f60df0264d6"
+    },
+    {
+      "id": "e8",
+      "subject": "Arbitration",
+      "company": "Open Collective",
+      "score": 0.888,
+      "source": "open_collective_terms_of_service.md:L254",
+      "rule": "I reserve the right to resolve legal disputes in court rather than mandatory binding arbitration.",
+      "clause": "Instead, all disputes arising out of or relating to these Terms or our Platform will be resolved through confidential binding arbitration held in San Francisco, California.",
+      "receipt": "284ffb0b73bb2e62"
+    },
+    {
+      "id": "e9",
+      "subject": "Arbitration",
+      "company": "Buffer",
+      "score": 0.854,
+      "source": "buffer_terms_of_service.md:L30",
+      "rule": "I reserve the right to resolve legal disputes in court rather than mandatory binding arbitration.",
+      "clause": "The arbitrator has exclusive authority to resolve any dispute relating to the interpretation, applicability, or enforceability of this binding arbitration agreement.",
+      "receipt": "82a845cfeff3d255"
+    },
+    {
+      "id": "e10",
+      "subject": "Arbitration",
+      "company": "Buffer",
+      "score": 0.746,
+      "source": "buffer_terms_of_service.md:L7",
+      "rule": "I reserve the right to resolve legal disputes in court rather than mandatory binding arbitration.",
+      "clause": "You agree that disputes arising under these Terms will be resolved by binding, individual arbitration, and BY ACCEPTING THESE TERMS, YOU AND BUFFER ARE EACH WAIVING THE RIGHT TO A TRIAL BY JURY OR TO PARTICIPATE IN ANY CLASS ACTION OR REPRESENTATIVE PROCEEDING.",
+      "receipt": "60fd55bb49685697"
+    }
+  ]
+}

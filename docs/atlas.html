@@ -11,11 +11,6 @@
       --ink: #f3f1ec;
       --muted: #9a968c;
       --line: #2a2d34;
-      --red: #e05a47;
-      --amber: #d9a043;
-      --teal: #49a68b;
-      --blue: #5f8fe0;
-      --purple: #9b7ede;
     }
     * { box-sizing: border-box; }
     body {
@@ -25,70 +20,96 @@
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
     }
     header {
-      padding: 28px 28px 18px;
+      padding: 24px 28px 18px;
       border-bottom: 1px solid var(--line);
+    }
+    .top {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 20px;
+      gap: 16px;
       flex-wrap: wrap;
     }
     h1 { margin: 0; font-size: 28px; letter-spacing: -0.03em; }
-    .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    a.back { color: var(--muted); text-decoration: none; font-size: 12px; }
+    a.back:hover { color: var(--ink); }
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    input[type="search"], select {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 13px;
+    }
+    input[type="search"] { min-width: 210px; }
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .filters { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
     .chip {
       background: var(--panel);
       border: 1px solid var(--line);
       color: var(--ink);
       font-size: 12px;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
       cursor: pointer;
     }
     .chip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
     .layout {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      min-height: calc(100vh - 102px);
+      grid-template-columns: 1.4fr 1fr;
+      min-height: calc(100vh - 156px);
     }
-    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
     .graph-pane {
-      position: relative;
       border-right: 1px solid var(--line);
-      min-height: 460px;
-      padding: 16px;
+      padding: 12px;
+      overflow: hidden;
     }
-    svg { width: 100%; height: 100%; min-height: 440px; display: block; }
+    svg { width: 100%; height: 100%; min-height: 460px; display: block; }
     .inspector {
       padding: 24px;
       background: var(--panel);
     }
     .inspector h2 {
-      font-size: 12px;
+      font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted);
       margin: 0 0 12px;
     }
-    .empty { color: var(--muted); font-size: 14px; padding-top: 12px; }
     .edge-card {
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 18px;
       background: #111317;
     }
     .badge {
       display: inline-block;
       font-size: 11px;
       font-weight: 600;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       margin-bottom: 10px;
     }
     .qbox {
       border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 11px 13px;
       margin-top: 10px;
       font-size: 13px;
       line-height: 1.5;
@@ -107,27 +128,51 @@
       font-size: 11px;
       color: var(--muted);
     }
-    a.back { color: var(--muted); text-decoration: none; font-size: 12px; }
-    a.back:hover { color: var(--ink); }
+    .btn-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #1d2026;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .empty { color: var(--muted); font-size: 14px; padding-top: 8px; }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <a class="back" href="index.html">← Rani Home</a>
-      <h1>Paradox Atlas</h1>
-      <div class="sub">Real contradictions surfaced from Open Terms Archive — click any glowing edge to inspect verbatim quotes.</div>
+    <div class="top">
+      <div>
+        <a class="back" href="index.html">← Rani Home</a>
+        <h1>Paradox Atlas</h1>
+        <div class="sub">Real contradictions surfaced from Open Terms Archive — curved tension arcs grouped by subject.</div>
+      </div>
+      <div class="sub" id="countBadge">Loading atlas…</div>
+    </div>
+    <div class="controls">
+      <input type="search" id="searchBox" placeholder="Search clauses, rules, files…" />
+      <select id="companySelect">
+        <option value="All">All companies</option>
+      </select>
+      <label class="slider-wrap">
+        Min score: <strong id="scoreVal">0.50</strong>
+        <input type="range" id="scoreSlider" min="0.50" max="0.99" step="0.01" value="0.50" />
+      </label>
     </div>
     <div class="filters" id="filters"></div>
   </header>
 
   <div class="layout">
     <div class="graph-pane">
-      <svg id="atlasSvg" viewBox="0 0 760 500"></svg>
+      <svg id="atlasSvg" viewBox="0 0 760 540"></svg>
     </div>
     <aside class="inspector">
-      <h2>Fracture Inspector</h2>
-      <div id="inspectorBody" class="empty">Click any red/colored contradiction edge on the atlas to inspect both verbatim quotes and receipt.</div>
+      <h2>Shareable Fracture Card</h2>
+      <div id="inspectorBody" class="empty">Click any glowing arc to inspect verbatim quotes and receipt.</div>
     </aside>
   </div>
 
@@ -140,150 +185,144 @@
       "Retention": "#49a68b"
     };
 
-    const EDGES = [
-      {
-        id: "e1",
-        subject: "Assignment",
-        score: 0.998,
-        source: "buffer_developer_terms.md:L206",
-        rule: "The company must not assign my rights or content to another entity without prior notice or consent.",
-        clause: "Buffer may assign this agreement at any time without obtaining Your consent.",
-        receipt: "ota-buf-dev-L206",
-        x1: 150, y1: 150, x2: 590, y2: 120
-      },
-      {
-        id: "e2",
-        subject: "Licensing",
-        score: 0.996,
-        source: "open_collective_terms_of_service.md:L140",
-        rule: "I do not grant a perpetual, irrevocable license to redistribute or commercially exploit my content.",
-        clause: "You grant OFiTech and its affiliates a perpetual, irrevocable, nonexclusive, royalty-free, worldwide, fully-paid, and sub-licensable license to use, reproduce, modify, adapt, publish, translate, create derivative works from, distribute, publicly perform and display your User Content.",
-        receipt: "ota-oc-tos-L140",
-        x1: 160, y1: 280, x2: 610, y2: 240
-      },
-      {
-        id: "e3",
-        subject: "Retention",
-        score: 0.990,
-        source: "open_collective_privacy_policy.md:L99",
-        rule: "I can permanently delete my account and export my personal data upon request.",
-        clause: "We retain your personal information for as long as necessary to fulfill the purposes for which we collected it, including for the purposes of satisfying any legal, accounting, or reporting requirements.",
-        receipt: "ota-oc-priv-L99",
-        x1: 170, y1: 400, x2: 580, y2: 390
-      },
-      {
-        id: "e4",
-        subject: "Pricing & Notice",
-        score: 0.979,
-        source: "open_collective_terms_of_service.md:L272",
-        rule: "I require at least 30 days advance notice before any material change to terms or pricing.",
-        clause: "Unless we say otherwise in our notice, the amended Terms will be effective immediately and your continued access to and use of our Platform after we provide notice will confirm your acceptance of the changes.",
-        receipt: "e8453664b7f86951",
-        x1: 190, y1: 100, x2: 490, y2: 290
-      },
-      {
-        id: "e5",
-        subject: "Arbitration",
-        score: 0.888,
-        source: "open_collective_terms_of_service.md:L254",
-        rule: "I reserve the right to resolve legal disputes in court rather than mandatory binding arbitration.",
-        clause: "Instead, all disputes arising out of or relating to these Terms or our Platform will be resolved through confidential binding arbitration held in San Francisco, California.",
-        receipt: "eacc26f189bcd996",
-        x1: 260, y1: 350, x2: 560, y2: 190
-      },
-      {
-        id: "e6",
-        subject: "Arbitration",
-        score: 0.746,
-        source: "buffer_terms_of_service.md:L7",
-        rule: "I reserve the right to resolve legal disputes in court rather than mandatory binding arbitration.",
-        clause: "You agree that disputes arising under these Terms will be resolved by binding, individual arbitration, and BY ACCEPTING THESE TERMS, YOU AND BUFFER ARE EACH WAIVING THE RIGHT TO A TRIAL BY JURY.",
-        receipt: "d2c8c8d62ad9c659",
-        x1: 260, y1: 350, x2: 540, y2: 430
-      }
+    const FALLBACK_EDGES = [
+      { id: "e1", subject: "Assignment", company: "Buffer", score: 0.998, source: "buffer_developer_terms.md:L206", rule: "The company must not assign my rights or content to another entity without prior notice or consent.", clause: "Buffer may assign this agreement at any time without obtaining Your consent.", receipt: "verified" }
     ];
 
+    let allEdges = [];
     let activeSubject = "All";
-    let selectedId = EDGES[0].id;
+    let activeCompany = "All";
+    let minScore = 0.50;
+    let searchTerm = "";
+    let selectedId = null;
+    let hoveredId = null;
+
+    async function loadAtlas() {
+      try {
+        const res = await fetch("atlas.json");
+        const data = await res.json();
+        allEdges = data.edges || FALLBACK_EDGES;
+      } catch (_) {
+        allEdges = FALLBACK_EDGES;
+      }
+      if (allEdges.length) selectedId = allEdges[0].id;
+      const companies = ["All", ...new Set(allEdges.map(e => e.company))];
+      document.getElementById("companySelect").innerHTML = companies.map(c => `<option value="${c}">${c === "All" ? "All companies" : c}</option>`).join("");
+      renderFilters();
+      renderAll();
+    }
+
+    function getVisible() {
+      const q = searchTerm.toLowerCase();
+      return allEdges.filter(e =>
+        (activeSubject === "All" || e.subject === activeSubject) &&
+        (activeCompany === "All" || e.company === activeCompany) &&
+        e.score >= minScore &&
+        (!q || (e.clause + " " + e.rule + " " + e.source + " " + e.company).toLowerCase().includes(q))
+      );
+    }
 
     function renderFilters() {
-      const container = document.getElementById("filters");
+      const counts = {};
+      allEdges.forEach(e => counts[e.subject] = (counts[e.subject] || 0) + 1);
       const subjects = ["All", ...Object.keys(SUBJECT_COLORS)];
-      container.innerHTML = subjects.map(s =>
-        `<button class="chip ${s === activeSubject ? "active" : ""}" data-s="${s}">${s}</button>`
-      ).join("");
-      container.querySelectorAll(".chip").forEach(btn => {
+      const el = document.getElementById("filters");
+      el.innerHTML = subjects.map(s => {
+        const n = s === "All" ? allEdges.length : (counts[s] || 0);
+        return `<button class="chip ${s === activeSubject ? "active" : ""}" data-s="${s}">${s} (${n})</button>`;
+      }).join("");
+      el.querySelectorAll(".chip").forEach(btn => {
         btn.addEventListener("click", () => {
           activeSubject = btn.dataset.s;
           renderFilters();
-          renderGraph();
+          renderAll();
         });
       });
     }
 
-    function renderGraph() {
+    function renderAll() {
+      const visible = getVisible();
+      document.getElementById("countBadge").textContent = `${visible.length} of ${allEdges.length} verified contradiction(s)`;
       const svg = document.getElementById("atlasSvg");
-      const visible = activeSubject === "All" ? EDGES : EDGES.filter(e => e.subject === activeSubject);
-      let out = "";
+      const n = Math.max(1, visible.length);
 
-      visible.forEach(e => {
+      let out = `<text x="120" y="28" text-anchor="middle" fill="#9a968c" font-size="11" letter-spacing="1.5">YOUR RULES</text>`;
+      out += `<text x="630" y="28" text-anchor="middle" fill="#9a968c" font-size="11" letter-spacing="1.5">REAL CLAUSES</text>`;
+
+      if (!visible.length) {
+        out += `<text x="380" y="260" text-anchor="middle" fill="#9a968c" font-size="14">No contradictions match the current filters.</text>`;
+      }
+
+      visible.forEach((e, idx) => {
         const col = SUBJECT_COLORS[e.subject] || "#e05a47";
+        const y1 = 68 + (idx * 420) / Math.max(1, n - (n > 1 ? 1 : 0));
+        const y2 = 68 + (((n - 1 - idx) * 0.15 + idx * 0.85) * 420) / Math.max(1, n - (n > 1 ? 1 : 0));
         const isSel = e.id === selectedId;
-        const w = isSel ? 4.5 : 2.5;
-        const op = isSel ? 1 : 0.7;
-        const mx = (e.x1 + e.x2) / 2;
-        const my = (e.y1 + e.y2) / 2;
+        const isHov = e.id === hoveredId;
+        const dim = (hoveredId && !isHov) || (!hoveredId && selectedId && !isSel);
+        const op = dim ? 0.22 : (isSel || isHov ? 1 : 0.78);
+        const w = isSel || isHov ? 4 : 2.3;
+        const cx1 = 300;
+        const cx2 = 460;
+        const mx = 380;
+        const my = (y1 + y2) / 2;
 
-        out += `<g class="edge" data-id="${e.id}" style="cursor:pointer;">`;
-        out += `<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${col}" stroke-width="${w}" stroke-opacity="${op}" />`;
-        out += `<circle cx="${e.x1}" cy="${e.y1}" r="${isSel ? 9 : 7}" fill="#f3f1ec" />`;
-        out += `<circle cx="${e.x2}" cy="${e.y2}" r="${isSel ? 10 : 7}" fill="${col}" />`;
-        out += `<rect x="${mx - 24}" y="${my - 11}" width="48" height="22" rx="11" fill="#17191d" stroke="${col}" />`;
-        out += `<text x="${mx}" y="${my + 4}" text-anchor="middle" fill="#f3f1ec" font-size="11" font-family="ui-monospace,monospace">${e.score.toFixed(2)}</text>`;
+        out += `<g class="arc-group" data-id="${e.id}" style="cursor:pointer;transition:opacity 0.2s;">`;
+        out += `<path d="M 120 ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, 630 ${y2}" fill="none" stroke="${col}" stroke-width="${w}" stroke-opacity="${op}" />`;
+        out += `<circle cx="120" cy="${y1}" r="${isSel ? 8 : 6}" fill="#f3f1ec" fill-opacity="${op}" />`;
+        out += `<circle cx="630" cy="${y2}" r="${isSel ? 9 : 6}" fill="${col}" fill-opacity="${op}" />`;
+        out += `<rect x="${mx - 30}" y="${my - 11}" width="60" height="22" rx="11" fill="#17191d" stroke="${col}" stroke-opacity="${op}" />`;
+        out += `<text x="${mx}" y="${my + 4}" text-anchor="middle" fill="#f3f1ec" fill-opacity="${op}" font-size="11" font-family="ui-monospace,monospace">${e.score.toFixed(2)}</text>`;
+        out += `<text x="646" y="${y2 + 4}" fill="#c9c5bb" fill-opacity="${op}" font-size="11">${e.company}</text>`;
         out += `</g>`;
       });
 
-      // Column headers
-      out += `<text x="150" y="34" text-anchor="middle" fill="#9a968c" font-size="11" letter-spacing="1.5">USER RULES</text>`;
-      out += `<text x="580" y="34" text-anchor="middle" fill="#9a968c" font-size="11" letter-spacing="1.5">LEGAL CLAUSES</text>`;
-
       svg.innerHTML = out;
-      svg.querySelectorAll(".edge").forEach(g => {
-        g.addEventListener("click", () => {
-          selectedId = g.dataset.id;
-          renderGraph();
-          renderInspector();
-        });
+      svg.querySelectorAll(".arc-group").forEach(g => {
+        g.addEventListener("mouseenter", () => { hoveredId = g.dataset.id; renderAll(); });
+        g.addEventListener("mouseleave", () => { hoveredId = null; renderAll(); });
+        g.addEventListener("click", () => { selectedId = g.dataset.id; renderAll(); });
       });
-      renderInspector();
+
+      renderInspector(visible);
     }
 
-    function renderInspector() {
+    function renderInspector(visible) {
       const body = document.getElementById("inspectorBody");
-      const e = EDGES.find(x => x.id === selectedId);
+      let e = visible.find(x => x.id === selectedId) || visible[0];
       if (!e) {
-        body.innerHTML = `<div class="empty">Select an edge to inspect verbatim quotes.</div>`;
+        body.innerHTML = `<div class="empty">No matching edge selected.</div>`;
         return;
       }
       const col = SUBJECT_COLORS[e.subject] || "#e05a47";
       body.innerHTML = `
         <div class="edge-card">
-          <span class="badge" style="background:${col}22;color:${col};border:1px solid ${col};">${e.subject} · p_min ${e.score.toFixed(3)}</span>
-          <div class="qbox">
-            <div class="qlabel">Your Rule</div>
-            ${e.rule}
+          <span class="badge" style="background:${col}22;color:${col};border:1px solid ${col};">${e.company} · ${e.subject} · p_min ${e.score.toFixed(3)}</span>
+          <div class="qbox"><div class="qlabel">Your Rule</div>${e.rule}</div>
+          <div class="qbox"><div class="qlabel">Verbatim Clause (${e.source})</div>${e.clause}</div>
+          <div class="meta">receipt: ${e.receipt} · source: Open Terms Archive · verified by Rani</div>
+          <div class="btn-row">
+            <button class="btn" id="copyBtn" type="button">Copy Shareable Card</button>
           </div>
-          <div class="qbox">
-            <div class="qlabel">Verbatim Clause (${e.source})</div>
-            ${e.clause}
-          </div>
-          <div class="meta">receipt: ${e.receipt} · source: Open Terms Archive</div>
         </div>
       `;
+      document.getElementById("copyBtn").addEventListener("click", () => {
+        const share = `Rani caught this in ${e.company} (${e.source}):\n\nRule: "${e.rule}"\nClause: "${e.clause}"\n\nscore ${e.score.toFixed(3)} · receipt ${e.receipt}\nhttps://starksood.github.io/rani/atlas.html`;
+        navigator.clipboard?.writeText(share);
+        document.getElementById("copyBtn").textContent = "Copied!";
+        setTimeout(() => { const b = document.getElementById("copyBtn"); if (b) b.textContent = "Copy Shareable Card"; }, 1400);
+      });
     }
 
-    renderFilters();
-    renderGraph();
+    document.getElementById("searchBox").addEventListener("input", (e) => { searchTerm = e.target.value; renderAll(); });
+    document.getElementById("companySelect").addEventListener("change", (e) => { activeCompany = e.target.value; renderAll(); });
+    document.getElementById("scoreSlider").addEventListener("input", (e) => {
+      minScore = parseFloat(e.target.value);
+      document.getElementById("scoreVal").textContent = minScore.toFixed(2);
+      renderAll();
+    });
+
+    loadAtlas();
   </script>
 </body>
 </html>

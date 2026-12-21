@@ -1,15 +1,19 @@
-"""rani.clausegate — CI Policy & Promise Gate (ClauseGate).
+"""rani.clausegate — CI Policy & Promise Gate (Phase 2).
 
-Checks target docs/specs/policies against a team's pinned promises file
-(default: `.rani/rules.md`). Exits non-zero when a promise is contradicted.
-Emits clean GitHub-ready Markdown summary + exact SHA-256 receipts.
+Features:
+  - Checks target docs/specs/policies against pinned promises (default: `.rani/rules.md`).
+  - Inline GitHub Actions workflow annotations (`::error file=...,line=...::`).
+  - Collapsible `<details>` Rule <-> Clause diff blocks in Markdown output.
+  - Shields.io endpoint JSON badge (`emit_badge_json()`).
+  - `--changed-only` git diff mode to skip unchanged files in CI.
 """
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
-from hashlib import sha256
+from dataclasses import dataclass
+import json
 from pathlib import Path
+import subprocess
 from typing import Callable, List, Optional, Tuple
 
 from rani.ingest import ingest_file
@@ -55,6 +59,29 @@ def load_rules(rules_path: str | Path) -> List[Tuple[int, str]]:
     return rules
 
 
+def git_changed_files(base_ref: str = "HEAD~1", repo_dir: str | Path = ".") -> List[Path]:
+    """Return existing modified/added files relative to `base_ref`."""
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(repo_dir), "diff", "--name-only", "--diff-filter=ACMR", base_ref],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return []
+    root = Path(repo_dir).resolve()
+    out: List[Path] = []
+    for line in proc.stdout.splitlines():
+        rel = line.strip()
+        if not rel:
+            continue
+        cand = (root / rel).resolve()
+        if cand.exists() and cand.is_file():
+            out.append(cand)
+    return out
+
+
 def _make_gate_scorer(engine: str, *, threshold: float) -> Callable[[str, str], Optional[float]]:
     if engine == "nli":
         from rani.nli import DeBERTaNLIVerifier
@@ -78,9 +105,20 @@ def _make_gate_scorer(engine: str, *, threshold: float) -> Callable[[str, str], 
         if not shared:
             return None
 
-        # User rule expressing prohibition / opt-out vs clause imposing the restricted thing
         refusal_cues = ("not ", "never ", "rather than ", "without ", "must not", "do not", "no ")
-        impose_cues = ("mandatory", "binding", "waive", "waiving", "immediately", "perpetual", "irrevocable", "skip", "without notice", "without encryption", "without consent")
+        impose_cues = (
+            "mandatory",
+            "binding",
+            "waive",
+            "waiving",
+            "immediately",
+            "perpetual",
+            "irrevocable",
+            "skip",
+            "without notice",
+            "without encryption",
+            "without consent",
+        )
 
         r_refuses = any(cue in r_low for cue in refusal_cues)
         c_imposes = any(cue in c_low for cue in impose_cues)
@@ -158,24 +196,70 @@ def run_clausegate(
     )
 
 
+def format_annotations(result: GateResult) -> List[str]:
+    """Emit GitHub Actions workflow error annotations for inline PR diffs."""
+    out: List[str] = []
+    for f in result.findings:
+        msg = f"Rani ClauseGate ({f.score:.2f}, receipt {f.receipt}): contradicts pinned rule '{f.rule}'"
+        safe_msg = msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        out.append(f"::error file={f.file},line={f.line},title=Rani ClauseGate::{safe_msg}")
+    return out
+
+
 def format_markdown(result: GateResult) -> str:
+    """Format a sticky-comment-ready Markdown report with collapsible Rule <-> Clause diffs."""
+    marker = "<!-- rani-clausegate-sticky -->"
     if result.status == "EQUILIBRIUM":
         return (
+            f"{marker}\n"
             f"### Rani ClauseGate: EQUILIBRIUM\n\n"
             f"0 violations across **{result.files_checked}** file(s), "
             f"**{result.rules_count}** pinned rule(s), **{result.pairs_evaluated}** pairs "
             f"(engine: `{result.engine}`)."
         )
     lines = [
+        marker,
         f"### Rani ClauseGate: {len(result.findings)} promise collision(s) found",
         "",
         f"Checked **{result.files_checked}** file(s) against **{result.rules_count}** pinned rule(s) (engine: `{result.engine}`).",
         "",
-        "| # | Score | Pinned Rule | Contradicting Clause | Ref | Receipt |",
-        "|---:|---:|---|---|---|---|",
+        "| # | Score | Ref | Receipt |",
+        "|---:|---:|---|---|",
     ]
     for i, f in enumerate(result.findings, start=1):
-        r_esc = f.rule.replace("|", "\\|")
-        c_esc = f.clause.replace("|", "\\|")
-        lines.append(f"| {i} | `{f.score:.3f}` | {r_esc} | {c_esc} | `{f.file}:L{f.line}` | `{f.receipt}` |")
-    return "\n".join(lines)
+        lines.append(f"| {i} | `{f.score:.3f}` | `{f.file}:L{f.line}` | `{f.receipt}` |")
+    lines.append("")
+    for i, f in enumerate(result.findings, start=1):
+        lines.extend(
+            [
+                f"<details><summary><strong>#{i}</strong> · <code>{f.file}:L{f.line}</code> · score <code>{f.score:.3f}</code></summary>",
+                "",
+                "```diff",
+                f"- PINNED RULE (L{f.rule_line}): {f.rule}",
+                f"+ DOC CLAUSE  (L{f.line}): {f.clause}",
+                "```",
+                f"Receipt: `{f.receipt}` · Byte span: `[{f.byte_start}:{f.byte_end}]`",
+                "",
+                "</details>",
+                "",
+            ]
+        )
+    return "\n".join(lines).rstrip()
+
+
+def badge_payload(result: GateResult) -> dict:
+    """Return a shields.io endpoint JSON payload for README badges."""
+    passing = result.status == "EQUILIBRIUM"
+    return {
+        "schemaVersion": 1,
+        "label": "ClauseGate",
+        "message": "passing" if passing else f"{len(result.findings)} collision(s)",
+        "color": "brightgreen" if passing else "red",
+    }
+
+
+def emit_badge_json(result: GateResult, out_path: str | Path) -> Path:
+    p = Path(out_path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(badge_payload(result), indent=2) + "\n", encoding="utf-8")
+    return p
