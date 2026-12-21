@@ -3,11 +3,11 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rani"
+name = "rani-diff"
 version = "0.1.0"
 description = "Rani — diff for meaning. Private. Open source. Local."
 readme = "README.md"
-license = { file = "LICENSE.md" }
+license-files = ["LICENSE.md"]
 requires-python = ">=3.10"
 dependencies = []
 
