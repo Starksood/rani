@@ -258,6 +258,23 @@ def cmd_ui(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_gate(args: argparse.Namespace) -> int:
+    from dataclasses import asdict
+    from rani.clausegate import format_markdown, run_clausegate
+
+    res = run_clausegate(
+        args.rules,
+        args.files,
+        engine=args.engine,
+        threshold=args.threshold,
+    )
+    if args.json:
+        print(json.dumps(asdict(res), indent=2))
+    else:
+        print(format_markdown(res))
+    return 2 if (args.fail_on_violation and res.status == "VIOLATIONS_FOUND") else 0
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     store = LifeGraphStore(args.store)
     active = sum(1 for c in store.crossings.values() if not c.dissolved)
@@ -319,6 +336,14 @@ def build_parser() -> argparse.ArgumentParser:
     sp_ui.add_argument("--port", type=int, default=8765)
     sp_ui.add_argument("--engine", default=None, choices=["nli-bidirectional", "lexical"])
     sp_ui.set_defaults(func=cmd_ui)
+
+    sp_gate = sub.add_parser("gate", help="ClauseGate: fail CI when files contradict pinned rules")
+    sp_gate.add_argument("files", nargs="+")
+    sp_gate.add_argument("--rules", default=".rani/rules.md")
+    sp_gate.add_argument("--engine", default="lexical", choices=["lexical", "nli"])
+    sp_gate.add_argument("--threshold", type=float, default=0.55)
+    sp_gate.add_argument("--fail-on-violation", action="store_true")
+    sp_gate.set_defaults(func=cmd_gate)
     return p
 
 

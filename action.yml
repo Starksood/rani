@@ -1,0 +1,76 @@
+name: "Rani ClauseGate"
+description: "diff for meaning — fail CI when docs, policies, or specs contradict your pinned rules."
+author: "Starksood"
+branding:
+  icon: "shield"
+  color: "red"
+
+inputs:
+  rules:
+    description: "Path to pinned rules markdown/text file"
+    required: false
+    default: ".rani/rules.md"
+  files:
+    description: "Space-separated file paths or globs to check"
+    required: true
+  engine:
+    description: "Checking engine: lexical (zero-dep, fast) or nli (bidirectional DeBERTa)"
+    required: false
+    default: "lexical"
+  threshold:
+    description: "Contradiction threshold (0.0 to 1.0)"
+    required: false
+    default: "0.55"
+  fail-on-violation:
+    description: "Fail the workflow if any collision is found"
+    required: false
+    default: "true"
+
+outputs:
+  status:
+    description: "EQUILIBRIUM or VIOLATIONS_FOUND"
+    value: ${{ steps.run.outputs.status }}
+  violations:
+    description: "Number of promise collisions found"
+    value: ${{ steps.run.outputs.violations }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run Rani ClauseGate
+      id: run
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/src
+      run: |
+        python3 - <<'PY'
+        import glob, json, os, sys
+        from rani.clausegate import format_markdown, run_clausegate
+
+        rules = "${{ inputs.rules }}"
+        raw_files = "${{ inputs.files }}".split()
+        expanded = []
+        for pattern in raw_files:
+            matches = sorted(glob.glob(pattern, recursive=True))
+            expanded.extend(matches if matches else [pattern])
+
+        res = run_clausegate(
+            rules,
+            expanded,
+            engine="${{ inputs.engine }}",
+            threshold=float("${{ inputs.threshold }}"),
+        )
+        md = format_markdown(res)
+        print(md)
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as fh:
+                fh.write(md + "\n")
+        out = os.environ.get("GITHUB_OUTPUT")
+        if out:
+            with open(out, "a", encoding="utf-8") as fh:
+                fh.write(f"status={res.status}\n")
+                fh.write(f"violations={len(res.findings)}\n")
+        if "${{ inputs.fail-on-violation }}" == "true" and res.status == "VIOLATIONS_FOUND":
+            sys.exit(2)
+        PY

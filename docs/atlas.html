@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paradox Atlas — Rani</title>
+  <style>
+    :root {
+      --bg: #0f1012;
+      --panel: #17191d;
+      --ink: #f3f1ec;
+      --muted: #9a968c;
+      --line: #2a2d34;
+      --red: #e05a47;
+      --amber: #d9a043;
+      --teal: #49a68b;
+      --blue: #5f8fe0;
+      --purple: #9b7ede;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    }
+    header {
+      padding: 28px 28px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 28px; letter-spacing: -0.03em; }
+    .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      min-height: calc(100vh - 102px);
+    }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .graph-pane {
+      position: relative;
+      border-right: 1px solid var(--line);
+      min-height: 460px;
+      padding: 16px;
+    }
+    svg { width: 100%; height: 100%; min-height: 440px; display: block; }
+    .inspector {
+      padding: 24px;
+      background: var(--panel);
+    }
+    .inspector h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+    .empty { color: var(--muted); font-size: 14px; padding-top: 12px; }
+    .edge-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      background: #111317;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .qbox {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      background: #17191d;
+    }
+    .qlabel {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .meta {
+      margin-top: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    a.back { color: var(--muted); text-decoration: none; font-size: 12px; }
+    a.back:hover { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <a class="back" href="index.html">← Rani Home</a>
+      <h1>Paradox Atlas</h1>
+      <div class="sub">Real contradictions surfaced from Open Terms Archive — click any glowing edge to inspect verbatim quotes.</div>
+    </div>
+    <div class="filters" id="filters"></div>
+  </header>
+
+  <div class="layout">
+    <div class="graph-pane">
+      <svg id="atlasSvg" viewBox="0 0 760 500"></svg>
+    </div>
+    <aside class="inspector">
+      <h2>Fracture Inspector</h2>
+      <div id="inspectorBody" class="empty">Click any red/colored contradiction edge on the atlas to inspect both verbatim quotes and receipt.</div>
+    </aside>
+  </div>
+
+  <script>
+    const SUBJECT_COLORS = {
+      "Arbitration": "#e05a47",
+      "Licensing": "#d9a043",
+      "Pricing & Notice": "#5f8fe0",
+      "Assignment": "#9b7ede",
+      "Retention": "#49a68b"
+    };
+
+    const EDGES = [
+      {
+        id: "e1",
+        subject: "Assignment",
+        score: 0.998,
+        source: "buffer_developer_terms.md:L206",
+        rule: "The company must not assign my rights or content to another entity without prior notice or consent.",
+        clause: "Buffer may assign this agreement at any time without obtaining Your consent.",
+        receipt: "ota-buf-dev-L206",
+        x1: 150, y1: 150, x2: 590, y2: 120
+      },
+      {
+        id: "e2",
+        subject: "Licensing",
+        score: 0.996,
+        source: "open_collective_terms_of_service.md:L140",
+        rule: "I do not grant a perpetual, irrevocable license to redistribute or commercially exploit my content.",
+        clause: "You grant OFiTech and its affiliates a perpetual, irrevocable, nonexclusive, royalty-free, worldwide, fully-paid, and sub-licensable license to use, reproduce, modify, adapt, publish, translate, create derivative works from, distribute, publicly perform and display your User Content.",
+        receipt: "ota-oc-tos-L140",
+        x1: 160, y1: 280, x2: 610, y2: 240
+      },
+      {
+        id: "e3",
+        subject: "Retention",
+        score: 0.990,
+        source: "open_collective_privacy_policy.md:L99",
+        rule: "I can permanently delete my account and export my personal data upon request.",
+        clause: "We retain your personal information for as long as necessary to fulfill the purposes for which we collected it, including for the purposes of satisfying any legal, accounting, or reporting requirements.",
+        receipt: "ota-oc-priv-L99",
+        x1: 170, y1: 400, x2: 580, y2: 390
+      },
+      {
+        id: "e4",
+        subject: "Pricing & Notice",
+        score: 0.979,
+        source: "open_collective_terms_of_service.md:L272",
+        rule: "I require at least 30 days advance notice before any material change to terms or pricing.",
+        clause: "Unless we say otherwise in our notice, the amended Terms will be effective immediately and your continued access to and use of our Platform after we provide notice will confirm your acceptance of the changes.",
+        receipt: "e8453664b7f86951",
+        x1: 190, y1: 100, x2: 490, y2: 290
+      },
+      {
+        id: "e5",
+        subject: "Arbitration",
+        score: 0.888,
+        source: "open_collective_terms_of_service.md:L254",
+        rule: "I reserve the right to resolve legal disputes in court rather than mandatory binding arbitration.",
+        clause: "Instead, all disputes arising out of or relating to these Terms or our Platform will be resolved through confidential binding arbitration held in San Francisco, California.",
+        receipt: "eacc26f189bcd996",
+        x1: 260, y1: 350, x2: 560, y2: 190
+      },
+      {
+        id: "e6",
+        subject: "Arbitration",
+        score: 0.746,
+        source: "buffer_terms_of_service.md:L7",
+        rule: "I reserve the right to resolve legal disputes in court rather than mandatory binding arbitration.",
+        clause: "You agree that disputes arising under these Terms will be resolved by binding, individual arbitration, and BY ACCEPTING THESE TERMS, YOU AND BUFFER ARE EACH WAIVING THE RIGHT TO A TRIAL BY JURY.",
+        receipt: "d2c8c8d62ad9c659",
+        x1: 260, y1: 350, x2: 540, y2: 430
+      }
+    ];
+
+    let activeSubject = "All";
+    let selectedId = EDGES[0].id;
+
+    function renderFilters() {
+      const container = document.getElementById("filters");
+      const subjects = ["All", ...Object.keys(SUBJECT_COLORS)];
+      container.innerHTML = subjects.map(s =>
+        `<button class="chip ${s === activeSubject ? "active" : ""}" data-s="${s}">${s}</button>`
+      ).join("");
+      container.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeSubject = btn.dataset.s;
+          renderFilters();
+          renderGraph();
+        });
+      });
+    }
+
+    function renderGraph() {
+      const svg = document.getElementById("atlasSvg");
+      const visible = activeSubject === "All" ? EDGES : EDGES.filter(e => e.subject === activeSubject);
+      let out = "";
+
+      visible.forEach(e => {
+        const col = SUBJECT_COLORS[e.subject] || "#e05a47";
+        const isSel = e.id === selectedId;
+        const w = isSel ? 4.5 : 2.5;
+        const op = isSel ? 1 : 0.7;
+        const mx = (e.x1 + e.x2) / 2;
+        const my = (e.y1 + e.y2) / 2;
+
+        out += `<g class="edge" data-id="${e.id}" style="cursor:pointer;">`;
+        out += `<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${col}" stroke-width="${w}" stroke-opacity="${op}" />`;
+        out += `<circle cx="${e.x1}" cy="${e.y1}" r="${isSel ? 9 : 7}" fill="#f3f1ec" />`;
+        out += `<circle cx="${e.x2}" cy="${e.y2}" r="${isSel ? 10 : 7}" fill="${col}" />`;
+        out += `<rect x="${mx - 24}" y="${my - 11}" width="48" height="22" rx="11" fill="#17191d" stroke="${col}" />`;
+        out += `<text x="${mx}" y="${my + 4}" text-anchor="middle" fill="#f3f1ec" font-size="11" font-family="ui-monospace,monospace">${e.score.toFixed(2)}</text>`;
+        out += `</g>`;
+      });
+
+      // Column headers
+      out += `<text x="150" y="34" text-anchor="middle" fill="#9a968c" font-size="11" letter-spacing="1.5">USER RULES</text>`;
+      out += `<text x="580" y="34" text-anchor="middle" fill="#9a968c" font-size="11" letter-spacing="1.5">LEGAL CLAUSES</text>`;
+
+      svg.innerHTML = out;
+      svg.querySelectorAll(".edge").forEach(g => {
+        g.addEventListener("click", () => {
+          selectedId = g.dataset.id;
+          renderGraph();
+          renderInspector();
+        });
+      });
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const body = document.getElementById("inspectorBody");
+      const e = EDGES.find(x => x.id === selectedId);
+      if (!e) {
+        body.innerHTML = `<div class="empty">Select an edge to inspect verbatim quotes.</div>`;
+        return;
+      }
+      const col = SUBJECT_COLORS[e.subject] || "#e05a47";
+      body.innerHTML = `
+        <div class="edge-card">
+          <span class="badge" style="background:${col}22;color:${col};border:1px solid ${col};">${e.subject} · p_min ${e.score.toFixed(3)}</span>
+          <div class="qbox">
+            <div class="qlabel">Your Rule</div>
+            ${e.rule}
+          </div>
+          <div class="qbox">
+            <div class="qlabel">Verbatim Clause (${e.source})</div>
+            ${e.clause}
+          </div>
+          <div class="meta">receipt: ${e.receipt} · source: Open Terms Archive</div>
+        </div>
+      `;
+    }
+
+    renderFilters();
+    renderGraph();
+  </script>
+</body>
+</html>
