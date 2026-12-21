@@ -1,0 +1,22 @@
+# Private Fireweed R&D lineage (never publish)
+donors/
+
+# Local virtual environments & Python artifacts
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Local user state & stores
+.rani/
+*.tmp
+*.bak
+.DS_Store
+
+# Downloaded raw third-party corpora (keep manifest & scripts only if desired)
+experiments/real_data/*.md

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rani"
+version = "0.1.0"
+description = "Rani — diff for meaning. Private. Open source. Local."
+readme = "README.md"
+license = { file = "LICENSE.md" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+nli = ["torch", "transformers", "sentencepiece", "protobuf"]
+pdf = ["pypdf"]
+all = ["torch", "transformers", "sentencepiece", "protobuf", "pypdf"]
+
+[project.scripts]
+rani = "rani.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rani = ["web/*.html"]

@@ -1,0 +1,72 @@
+[
+  {
+    "file": "github_copyright_claims_policy.md",
+    "provider": "GitHub",
+    "source_url": "https://raw.githubusercontent.com/OpenTermsArchive/demo-versions/main/GitHub/Copyright%20Claims%20Policy.md",
+    "sha256": "458f4235bbe9e2c0d3fa00dd64adf7508c9252acc7458775d2867e521db1c85d",
+    "bytes": 22140
+  },
+  {
+    "file": "github_privacy_policy.md",
+    "provider": "GitHub",
+    "source_url": "https://raw.githubusercontent.com/OpenTermsArchive/demo-versions/main/GitHub/Privacy%20Policy.md",
+    "sha256": "a7969dfcfbe19ea5799ef7b3c721828cf7e61a85268e208e650df9392bd5e498",
+    "bytes": 45085
+  },
+  {
+    "file": "github_terms_of_service.md",
+    "provider": "GitHub",
+    "source_url": "https://raw.githubusercontent.com/OpenTermsArchive/demo-versions/main/GitHub/Terms%20of%20Service.md",
+    "sha256": "14b536828beda20fe63b445f113b740add2d9175171e06025bec2f9849646b6f",
+    "bytes": 52785
+  },
+  {
+    "file": "buffer_copyright_claims_policy.md",
+    "provider": "Buffer",
+    "source_url": "https://raw.githubusercontent.com/OpenTermsArchive/demo-versions/main/Buffer/Copyright%20Claims%20Policy.md",
+    "sha256": "f87fa09f79d1efd57fdc5f00d0bf60cd4d08696688db79af28f95bf9071c0d84",
+    "bytes": 9594
+  },
+  {
+    "file": "buffer_developer_terms.md",
+    "provider": "Buffer",
+    "source_url": "https://raw.githubusercontent.com/OpenTermsArchive/demo-versions/main/Buffer/Developer%20Terms.md",
+    "sha256": "30f9f2b4f32b5897c07dd4f8c4ef017d12f62a5c8b059dfa88b9e004811ce32d",
+    "bytes": 38304
+  },
+  {
+    "file": "buffer_privacy_policy.md",
+    "provider": "Buffer",
+    "source_url": "https://raw.githubusercontent.com/OpenTermsArchive/demo-versions/main/Buffer/Privacy%20Policy.md",
+    "sha256": "2461240d8bb6e0a12defc6b16c5499b849277335c8f7dc04b847cb37682e2240",
+    "bytes": 64708
+  },
+  {
+    "file": "buffer_terms_of_service.md",
+    "provider": "Buffer",
+    "source_url": "https://raw.githubusercontent.com/OpenTermsArchive/demo-versions/main/Buffer/Terms%20of%20Service.md",
+    "sha256": "bbb75ade2c4580c95d0695ddec48ed05d2b2773ed8861a8de18793de74f50e96",
+    "bytes": 70522
+  },
+  {
+    "file": "brevo_privacy_policy.md",
+    "provider": "Brevo",
+    "source_url": "https://raw.githubusercontent.com/OpenTermsArchive/demo-versions/main/Brevo/Privacy%20Policy.md",
+    "sha256": "9c497a46fdfa81b83efd476489a57dffaeeae24e4fdcace44b74e5f1127d0055",
+    "bytes": 40697
+  },
+  {
+    "file": "open_collective_privacy_policy.md",
+    "provider": "Open Collective",
+    "source_url": "https://raw.githubusercontent.com/OpenTermsArchive/demo-versions/main/Open%20Collective/Privacy%20Policy.md",
+    "sha256": "bff900dd8d4380b51efedc3a0c0d1a69d2b0c9a792ea3642864db0b44169462c",
+    "bytes": 18641
+  },
+  {
+    "file": "open_collective_terms_of_service.md",
+    "provider": "Open Collective",
+    "source_url": "https://raw.githubusercontent.com/OpenTermsArchive/demo-versions/main/Open%20Collective/Terms%20of%20Service.md",
+    "sha256": "946e9c17cb5e3ec3d4215c9895de9ea34dc1a91f764b36022652f62e0a0b1426",
+    "bytes": 44186
+  }
+]

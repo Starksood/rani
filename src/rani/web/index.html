@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rani — diff for meaning.</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --ink: #171717;
+      --muted: #66635c;
+      --line: #e2ddd3;
+      --accent: #b83b2a;
+      --accent-soft: #fdf2f0;
+      --ok: #1f6b4a;
+      --ok-soft: #eef7f2;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    header {
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 36px;
+      letter-spacing: -0.03em;
+      margin: 0;
+      font-weight: 700;
+    }
+    .tag {
+      font-size: 16px;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .pills {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: var(--surface);
+    }
+    .lead {
+      margin: 14px 0 0;
+      font-size: 17px;
+      max-width: 680px;
+      color: #2f2e2b;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .rule {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .rule:hover { border-color: #b5aea0; }
+    .rule input { margin-top: 3px; accent-color: var(--ink); }
+    .rule-title { font-size: 13px; font-weight: 600; display: block; }
+    .rule-cat { font-size: 11px; color: var(--muted); display: block; }
+    .custom-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fcfbf9;
+      color: var(--ink);
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .drop {
+      border: 1.5px dashed #c8c1b4;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .drop.active { background: #f0ece3; border-color: var(--ink); color: var(--ink); }
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    button {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #fff;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.ghost {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    button.danger {
+      background: transparent;
+      color: var(--accent);
+      border-color: #e4b6af;
+    }
+    .status-ok {
+      background: var(--ok-soft);
+      border: 1px solid #b8dcc8;
+      color: var(--ok);
+      padding: 18px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .status-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .fracture {
+      border: 1px solid #ead0cc;
+      background: var(--accent-soft);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .fracture-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 680px) { .cols { grid-template-columns: 1fr; } }
+    .quote-box {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .quote-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .sealed {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: #f3f1ec;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+    .small { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Rani</h1>
+        <span class="tag">diff for meaning.</span>
+      </div>
+      <div class="pills">
+        <span class="pill">Private</span>
+        <span class="pill">Open Source</span>
+        <span class="pill">Local Only</span>
+        <span class="pill" id="engineBadge">Engine: detecting…</span>
+      </div>
+      <p class="lead">
+        <strong>Stop pretending you read the fine print.</strong><br/>
+        Drop any <strong>Terms &amp; Conditions, lease, policy, or financial document</strong>.
+        Rani checks it against <strong>your rules</strong> on your own computer — skips everything harmless,
+        and shows you <strong>only the exact clauses that hurt you</strong>, word for word.
+        <span class="small" style="display:block; margin-top:6px;">No cloud. No account. One click wipes the session.</span>
+      </p>
+    </header>
+
+    <section class="card">
+      <h2>1 · Your Rules (Everyday Rights Starter Pack)</h2>
+      <div class="rules-grid" id="rulesGrid"></div>
+      <div class="custom-row">
+        <input type="text" id="customRule" placeholder="Add your own rule (keep it specific, e.g. 'I require a full refund within 14 days.')" />
+        <button class="ghost" type="button" id="addRuleBtn">Add</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2 · Document to Cross</h2>
+      <div class="drop" id="dropZone">
+        Drop a <strong>.pdf, .txt, .md, or .html</strong> file here — or click to choose
+        <input type="file" id="fileInput" accept=".pdf,.txt,.md,.html,.htm" hidden />
+        <div class="small" id="fileName" style="margin-top:6px;"></div>
+      </div>
+      <textarea id="docText" placeholder="Or paste Terms & Conditions clauses here…"></textarea>
+      <div class="actions">
+        <button id="runBtn" type="button">Cross Against My Rules</button>
+        <button class="ghost" id="sampleBtn" type="button">Load Predatory Sample</button>
+        <button class="danger" id="dissolveBtn" type="button" style="display:none;">Dissolve Session</button>
+        <span class="small" id="busyText"></span>
+      </div>
+    </section>
+
+    <section class="card" id="resultCard" style="display:none;">
+      <h2>3 · Fracture Map</h2>
+      <div class="status-meta" id="resultMeta"></div>
+      <div id="resultBody"></div>
+    </section>
+  </div>
+
+  <script>
+    const state = { rules: [], filePayload: null, fileName: "pasted_document.txt", lastSession: null };
+
+    async function loadStarter() {
+      const res = await fetch("/api/starter");
+      const data = await res.json();
+      state.rules = data.rules.map(r => ({ ...r, enabled: true }));
+      document.getElementById("engineBadge").textContent = `Engine: ${data.engine}`;
+      renderRules();
+    }
+
+    function renderRules() {
+      const grid = document.getElementById("rulesGrid");
+      grid.innerHTML = "";
+      state.rules.forEach((r, idx) => {
+        const el = document.createElement("label");
+        el.className = "rule";
+        el.innerHTML = `
+          <input type="checkbox" ${r.enabled ? "checked" : ""} />
+          <span>
+            <span class="rule-title">${r.label}</span>
+            <span class="rule-cat">${r.category}</span>
+          </span>`;
+        el.title = r.text;
+        el.querySelector("input").addEventListener("change", (e) => {
+          state.rules[idx].enabled = e.target.checked;
+        });
+        grid.appendChild(el);
+      });
+    }
+
+    document.getElementById("addRuleBtn").addEventListener("click", () => {
+      const inp = document.getElementById("customRule");
+      const val = inp.value.trim();
+      if (!val) return;
+      state.rules.push({ rule_id: "custom_" + Date.now(), category: "Custom", label: val.slice(0, 48), text: val, enabled: true });
+      inp.value = "";
+      renderRules();
+    });
+
+    const drop = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    drop.addEventListener("click", () => fileInput.click());
+    drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("active"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("active"));
+    drop.addEventListener("drop", (e) => {
+      e.preventDefault(); drop.classList.remove("active");
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files.length) handleFile(fileInput.files[0]);
+    });
+
+    function handleFile(file) {
+      state.fileName = file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const b64 = reader.result.split(",")[1];
+        state.filePayload = b64;
+        document.getElementById("fileName").textContent = `Loaded: ${file.name} (${file.size.toLocaleString()} bytes)`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      state.filePayload = null;
+      state.fileName = "sample_predatory_tos.txt";
+      document.getElementById("fileName").textContent = "Loaded built-in sample";
+      document.getElementById("docText").value =
+        "By uploading content, you grant us a perpetual, irrevocable license to redistribute and commercially exploit your files.\n" +
+        "All disputes shall be resolved by mandatory binding arbitration, and you waive the right to a trial by jury or class action.\n" +
+        "Amended terms take effect immediately without prior advance notice.\n" +
+        "We may assign these terms and your content to any successor without notice or consent.\n" +
+        "Our interface supports light and dark themes on desktop and mobile.";
+    });
+
+    document.getElementById("runBtn").addEventListener("click", async () => {
+      const selected = state.rules.filter(r => r.enabled).map(r => r.text);
+      const text = document.getElementById("docText").value.trim();
+      if (!selected.length) return alert("Select at least one rule.");
+      if (!state.filePayload && !text) return alert("Drop a file or paste text first.");
+
+      const btn = document.getElementById("runBtn");
+      const busy = document.getElementById("busyText");
+      btn.disabled = true;
+      busy.textContent = "Crossing locally…";
+      try {
+        const res = await fetch("/api/cross", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            rules: selected,
+            filename: state.fileName,
+            text,
+            file_b64: state.filePayload,
+          }),
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        state.lastSession = data.session_id;
+        renderResults(data);
+      } catch (err) {
+        alert("Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        busy.textContent = "";
+      }
+    });
+
+    function renderResults(data) {
+      const card = document.getElementById("resultCard");
+      const meta = document.getElementById("resultMeta");
+      const body = document.getElementById("resultBody");
+      const disBtn = document.getElementById("dissolveBtn");
+      card.style.display = "block";
+      disBtn.style.display = "inline-block";
+
+      meta.textContent = `${data.filename} · ${data.pairs_evaluated} pairs checked · ${data.stage1_filtered} filtered silently · engine: ${data.engine} · ${data.elapsed_sec}s`;
+
+      if (!data.fractures.length) {
+        body.innerHTML = `<div class="status-ok">EQUILIBRIUM · 0 collisions found. Nothing in this document contradicted your selected rules.</div>`;
+        return;
+      }
+
+      body.innerHTML = data.fractures.map((f, i) => `
+        <div class="fracture">
+          <div class="fracture-head">
+            <span>Fracture #${i + 1} · score ${f.score.toFixed(3)}</span>
+            <span>receipt ${f.receipt.slice(0, 12)}… · line ${f.line}</span>
+          </div>
+          <div class="cols">
+            <div class="quote-box">
+              <div class="quote-label">Your Rule</div>
+              ${escapeHtml(f.rule)}
+            </div>
+            <div class="quote-box">
+              <div class="quote-label">Document Clause (${escapeHtml(data.filename)}:L${f.line})</div>
+              ${escapeHtml(f.clause)}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("dissolveBtn").addEventListener("click", async () => {
+      if (!state.lastSession) return;
+      const res = await fetch("/api/dissolve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: state.lastSession }),
+      });
+      const data = await res.json();
+      document.getElementById("resultBody").innerHTML =
+        `<div class="sealed">DISSOLVED · plaintext wiped from memory.<br/>sealed digest: ${data.collapsed_digest}</div>`;
+      document.getElementById("dissolveBtn").style.display = "none";
+      state.lastSession = null;
+    });
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    loadStarter();
+  </script>
+</body>
+</html>
