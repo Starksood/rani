@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rani — diff for meaning.</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --ink: #171717;
+      --muted: #66635c;
+      --line: #e2ddd3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 80px 24px 100px;
+    }
+    .brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+    h1 { font-size: 52px; letter-spacing: -0.04em; margin: 0; line-height: 1.05; }
+    .tag { font-size: 20px; color: var(--muted); font-style: italic; }
+    .pills { display: flex; gap: 8px; margin: 16px 0 28px; flex-wrap: wrap; }
+    .pill {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .lead { font-size: 20px; margin: 0 0 14px; max-width: 600px; }
+    .sub { font-size: 15px; color: var(--muted); margin: 0 0 32px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 42px; }
+    a.btn {
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #fff;
+    }
+    a.btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      overflow-x: auto;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin: 0 0 28px;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      padding-top: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">
+      <h1>Rani</h1>
+      <span class="tag">diff for meaning.</span>
+    </div>
+    <div class="pills">
+      <span class="pill">Private</span>
+      <span class="pill">Source-Available</span>
+      <span class="pill">Local Only</span>
+    </div>
+
+    <p class="lead">
+      <strong>Stop pretending you read the fine print.</strong><br/>
+      Drop any <strong>Terms &amp; Conditions, lease, policy, or financial document</strong>.
+      Rani checks it against <strong>your rules</strong> on your own computer — skips everything harmless,
+      and shows you <strong>only the exact clauses that hurt you</strong>, word for word.
+    </p>
+    <p class="sub">No cloud. No account. One click wipes the session.</p>
+
+    <div class="cta-row">
+      <a class="btn" href="https://github.com/Starksood/rani">View on GitHub</a>
+      <a class="btn ghost" href="https://github.com/Starksood/rani/releases/tag/v0.1.0">Release v0.1.0</a>
+    </div>
+
+    <pre>git clone https://github.com/Starksood/rani.git
+cd rani
+pip install -e ".[all]"
+rani ui</pre>
+
+    <footer>
+      Zero-dependency core CLI &amp; MCP server included (<code>rani</code>, <code>rani-mcp</code>).
+      Licensed under <a href="https://github.com/Starksood/rani/blob/main/LICENSE.md">FSL-1.1-ALv2</a>.
+    </footer>
+  </main>
+</body>
+</html>

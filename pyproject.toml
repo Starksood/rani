@@ -18,6 +18,7 @@ all = ["torch", "transformers", "sentencepiece", "protobuf", "pypdf"]
 
 [project.scripts]
 rani = "rani.cli:main"
+rani-mcp = "rani.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
